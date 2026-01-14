@@ -1,0 +1,18 @@
+{
+  "paths": {
+    "input_folder": "./data_input",
+    "output_file": "./tft_extraction_results.xlsx"
+  },
+  "device_params": {
+    "W_um": 1000,
+    "L_um": 20,
+    "Ci_F_cm2": 1.5e-8,
+    "note": "Ci = Eps * Eps0 / Tox"
+  },
+  "processing": {
+    "sweep_direction": "forward",
+    "noise_avg_points": 5,
+    "V_cutoff_for_fit": 0.1,
+    "description": "sweep_direction can be 'forward' (Vg low->high) or 'reverse' (Vg high->low)"
+  }
+}
