@@ -40,9 +40,16 @@ def load_b1500_csv(filepath):
     data_df = df.iloc[:, 1:].copy()
     data_df.columns = valid_columns
 
+    # 清洗列名：去除首尾空格
+    cleaned_columns = [col.strip() for col in valid_columns]
+    data_df.columns = cleaned_columns
+
+
     # 强制转换为浮点数
     data_df = data_df.apply(pd.to_numeric, errors='coerce')
-
+    # ===== 新增调试代码 =====
+    print(f"  -> 解析到的列名: {list(data_df.columns)}")
+    # ========================
     return data_df
 
 
