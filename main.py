@@ -128,7 +128,7 @@ def main():
         res_df = pd.DataFrame(results)
         cols = ["Filename", "Mobility_Sat (cm2/Vs)", "Vth (V)", "SS (V/dec)", "On_Off_Ratio", "I_on (A)", "I_off (A)"]
         res_df = res_df[cols]
-        res_df.to_excel(output_file, index=False)
+        res_df.to_csv(output_file, index=False)
         print(f"\n✅ 处理完成！结果已保存至: {output_file}")
     else:
         print("\n❌ 没有生成任何有效结果。")

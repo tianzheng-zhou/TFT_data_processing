@@ -3,7 +3,7 @@
 
   "direct_mode": {
     "input_folder": "./data_input",
-    "output_file": "./tft_extraction_results.xlsx"
+    "output_file": "./tft_extraction_results.csv"
   },
 
   "workspace_mode": {
@@ -11,7 +11,7 @@
     "input_subdir": "raw",
     "processed_subdir": "processed_data",
     "output_subdir": "results",
-    "output_filename": "tft_extraction_results.xlsx"
+    "output_filename": "tft_extraction_results.csv"
   },
 
   "device_params": {
