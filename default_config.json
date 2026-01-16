@@ -1,8 +1,19 @@
 {
-  "paths": {
+  "mode": "direct",
+
+  "direct_mode": {
     "input_folder": "./data_input",
     "output_file": "./tft_extraction_results.xlsx"
   },
+
+  "workspace_mode": {
+    "workspace_dir": "./my_tft_project",
+    "input_subdir": "raw",
+    "processed_subdir": "processed_data",
+    "output_subdir": "results",
+    "output_filename": "tft_extraction_results.xlsx"
+  },
+
   "device_params": {
     "W_um": 1000,
     "L_um": 20,

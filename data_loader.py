@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import os
+import csv
 
 
 def load_b1500_csv(filepath):
@@ -85,3 +86,40 @@ def split_hysteresis(df, vg_col='VG', direction='forward'):
 
     # 重置索引
     return target_df.reset_index(drop=True)
+
+
+def extract_clean_csv_from_raw(raw_filepath, output_filepath):
+    """
+    从原始 B1500A CSV 中提取仅包含 DataName/DataValue 的干净表格，
+    并保存为新 CSV（不含第一列标识符）。
+
+    输入：原始 CSV 路径
+    输出：干净 CSV 路径
+    """
+    header_line = None
+    data_lines = []
+
+    # 读取原始文件
+    with open(raw_filepath, 'r', encoding='utf-8', errors='ignore') as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            parts = stripped.split(',')
+            if parts[0] == 'DataName':
+                header_line = parts[1:]  # 跳过第一列
+            elif parts[0] == 'DataValue':
+                data_lines.append(parts[1:])  # 跳过第一列
+
+    if header_line is None:
+        raise ValueError(f"未在 {raw_filepath} 中找到 DataName 行")
+
+    # 写入新文件
+    os.makedirs(os.path.dirname(output_filepath), exist_ok=True)
+    with open(output_filepath, 'w', encoding='utf-8', newline='') as f_out:
+        writer = csv.writer(f_out)
+        writer.writerow(header_line)
+        writer.writerows(data_lines)
+
+    print(f"  -> 已保存初步处理文件: {os.path.basename(output_filepath)}")
+
