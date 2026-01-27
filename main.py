@@ -2,8 +2,39 @@ import json
 import os
 import glob
 import pandas as pd
+import numpy as np
 from data_loader import load_b1500_csv, split_hysteresis, extract_clean_csv_from_raw
 from extractor import TFTExtractor
+
+
+def interpolate_to_100mv_step(vg_data, id_data, vg_range=(-5, 5)):
+    """
+    将VG和ID数据插值到100mV步长
+
+    参数:
+        vg_data: 原始VG数据
+        id_data: 原始ID数据
+        vg_range: VG范围，默认(-5, 5)
+
+    返回:
+        插值后的VG和ID数据
+    """
+    try:
+        # 确保数据是numpy数组
+        vg_data = np.array(vg_data)
+        id_data = np.array(id_data)
+
+        # 检查数据范围
+        vg_min, vg_max = vg_range
+        target_vg = np.arange(vg_min, vg_max + 0.1, 0.1)  # 100mV步长
+
+        # 使用线性插值
+        interpolated_id = np.interp(target_vg, vg_data, id_data)
+
+        return target_vg, interpolated_id
+    except Exception as e:
+        print(f"插值失败: {e}")
+        return vg_data, id_data  # 如果插值失败，返回原始数据
 
 
 def resolve_paths(config):
@@ -61,6 +92,11 @@ def main():
 
     results = []
 
+    # 新增：工作区模式下用于合并转移特性曲线的数据
+    merged_transfer_data = None
+    if config.get('mode') == 'workspace':
+        merged_transfer_data = {}
+
     for file_path in csv_files:
 
         # ===== 新增：工作区模式下保存初步处理文件 =====
@@ -116,6 +152,27 @@ def main():
                 "Fit_Intercept_b": intercept_b
             })
 
+            # 新增：在工作区模式下收集转移特性曲线数据
+            if config.get('mode') == 'workspace':
+                # 获取ID列名（可能是'ID'或'ID1'）
+                id_column = 'ID1' if 'ID1' in clean_df.columns else 'ID'
+
+                # 使用文件名（不含扩展名）作为列名
+                file_key = os.path.splitext(filename)[0]
+
+                # 获取VG和ID数据
+                vg_data = clean_df['VG'].values
+                id_data = clean_df[id_column].values
+
+                # 插值到100mV步长
+                interpolated_vg, interpolated_id = interpolate_to_100mv_step(vg_data, id_data)
+
+                # 收集插值后的数据
+                if 'VG' not in merged_transfer_data:
+                    merged_transfer_data['VG'] = interpolated_vg
+
+                merged_transfer_data[f'ID_{file_key}'] = interpolated_id
+
             print(f"  -> 成功: Mu={mu_sat:.2f}, Vth={vth:.2f}")
 
         except Exception as e:
@@ -130,6 +187,18 @@ def main():
         res_df = res_df[cols]
         res_df.to_csv(output_file, index=False)
         print(f"\n✅ 处理完成！结果已保存至: {output_file}")
+
+        # 新增：在工作区模式下保存合并的转移特性曲线数据
+        if config.get('mode') == 'workspace' and merged_transfer_data and len(merged_transfer_data) > 1:
+            try:
+                merged_df = pd.DataFrame(merged_transfer_data)
+                merged_output_file = os.path.join(os.path.dirname(output_file), 'merged_transfer_curves_100mv.csv')
+                merged_df.to_csv(merged_output_file, index=False)
+                print(f"✅ 合并的转移特性曲线(100mV步长)已保存至: {merged_output_file}")
+                print(f"   数据范围: {merged_transfer_data['VG'][0]:.1f}V 到 {merged_transfer_data['VG'][-1]:.1f}V")
+                print(f"   数据点数: {len(merged_transfer_data['VG'])}")
+            except Exception as e:
+                print(f"⚠️  保存合并数据失败: {e}")
     else:
         print("\n❌ 没有生成任何有效结果。")
 
